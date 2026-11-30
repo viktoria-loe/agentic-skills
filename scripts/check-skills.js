@@ -24,6 +24,12 @@ for (const folder of folders) {
   if (fields.name !== folder) problems.push(`${where}: name is "${fields.name ?? ''}", it must be "${folder}"`);
   if (!fields.description) problems.push(`${where}: description is missing`);
   else if (fields.description.length > 1024) problems.push(`${where}: description is ${fields.description.length} characters, over 1024`);
+  // An unquoted value with ": " or " #" in it is not valid YAML: Claude Code and Copilot then load the
+  // skill with no name or description, so nothing finds it (found 30 November in handoff).
+  for (const [key, value] of Object.entries(fields)) {
+    if (/^["']/.test(value)) continue;
+    if (/: |:$| #/.test(value)) problems.push(`${where}: ${key} has ": " or " #" in it, which breaks the YAML; reword it, or put the whole value in double quotes`);
+  }
   if (!m[2].trim()) problems.push(`${where}: no instructions after the frontmatter`);
 }
 
