@@ -133,11 +133,13 @@ jobs:
           EOF
           )
           body=$(printf '%s\n' "$body" | sed 's/^          //')
+          # An open sync pull request moving to a newer release gets the new title as
+          # well as the new body, so it never names a release it no longer holds.
+          title="Sync skills to $SKILLS_REPO@${release:0:7}"
           pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$pr" ]; then
-            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --body "$body"
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
             echo "Updated #$pr to ${release:0:7}"
           else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$BRANCH" \
-              --title "Sync skills to $SKILLS_REPO@${release:0:7}" --body "$body"
+            gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$BRANCH" --title "$title" --body "$body"
           fi
