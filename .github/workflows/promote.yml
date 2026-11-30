@@ -28,10 +28,23 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      # In an organisation, a ruleset lets only the promote App move stable, so the
+      # push goes out as that App. Without one (a personal account), the workflow's
+      # own token pushes.
+      - name: Get the promote App's token
+        id: app
+        if: vars.PROMOTE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PROMOTE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PROMOTE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
 
       - name: Find the commit and check it is on main
         id: target
