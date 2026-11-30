@@ -23,12 +23,14 @@ on:
 permissions: {}
 jobs:
   sync:
+    permissions:
+      contents: read
     uses: viktoria-loe/agentic-skills/.github/workflows/sync.yml@stable
     secrets:
-      token: ${{ secrets.FACTORY_USER_TOKEN }}
+      token: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
 ```
 
-The token is a user token (in an organisation, the factory's service account) with contents and pull requests write on that repository. It has to be a user, not the workflow's own token, so the sync pull request starts the repository's checks.
+Agentic-SDLC names the secret `COPILOT_ASSIGN_TOKEN`: the same fine-grained token that assigns Copilot. The token is a user token (in an organisation, the factory's service account) with contents and pull requests write on that repository. It has to be a user, not the workflow's own token, so the sync pull request starts the repository's checks.
 
 ## Layout
 
